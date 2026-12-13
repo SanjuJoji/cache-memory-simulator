@@ -7,197 +7,260 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-mark">L1</span>
-        <div>
-          <h1>Cache Memory Simulator</h1>
-          <p class="subtitle">
-            Direct-mapped, FIFO and LRU caches computed by a C++17 engine compiled to
-            WebAssembly. Step through memory accesses and watch the cache change.
-          </p>
+    <header class="app-header">
+      <div class="app-header-inner">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="7" y="7" width="10" height="10" rx="2" />
+              <path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4" />
+            </svg>
+          </span>
+          <div class="brand-text">
+            <span class="brand-name">Cache Memory Simulator</span>
+            <span class="brand-meta">Single-level cache · C++17 engine · WebAssembly</span>
+          </div>
         </div>
-      </div>
-      <div class="engine-state">
-        <span class="dot" id="engineDot"></span>
-        <span id="engineText">Starting engine…</span>
+        <div class="header-meta">
+          <span class="status" id="engineState">
+            <span class="dot" id="engineDot"></span>
+            <span id="engineText">Starting engine…</span>
+          </span>
+        </div>
       </div>
     </header>
 
-    <main class="layout">
-      <!-- Input column -->
-      <section class="column">
-        <div class="card">
-          <div class="card-head">
-            <h2>Cache configuration</h2>
-            <span class="hint" id="shapeHint"></span>
-          </div>
-          <div class="config-grid">
-            <label>
-              <span>Cache size (bytes)</span>
-              <input id="cacheSizeInput" type="number" min="16" step="1" value="256" />
-            </label>
-            <label>
-              <span>Block size (bytes)</span>
-              <input id="blockSizeInput" type="number" min="1" step="1" value="16" />
-            </label>
-            <label>
-              <span>Number of sets</span>
-              <input id="numSetsInput" type="number" min="1" step="1" value="16" />
-            </label>
-            <label>
-              <span>Policy</span>
-              <select id="policySelect">
-                <option value="direct">Direct mapped</option>
-                <option value="fifo">FIFO replacement</option>
-                <option value="lru">LRU replacement</option>
-              </select>
-            </label>
-          </div>
-          <p class="formula" id="shapeFormula"></p>
-          <p class="form-error" id="configError" role="alert"></p>
-        </div>
+    <main class="page">
+      <p class="page-intro">
+        Configure a cache, load a sequence of memory accesses and step through it.
+        Address mapping, replacement and hit accounting run in a C++17 engine
+        compiled to WebAssembly.
+      </p>
 
-        <div class="card">
-          <div class="card-head">
-            <h2>Memory addresses</h2>
-            <span class="hint">Decimal or hex, separated by commas or spaces</span>
-          </div>
-          <textarea id="addressesInput" rows="5" spellcheck="false"></textarea>
-          <p class="form-error" id="addressError" role="alert"></p>
-          <div class="row-actions">
-            <button class="btn btn-primary" id="simulateButton" type="button">
-              Simulate
-            </button>
-            <button class="btn btn-ghost" id="clearButton" type="button">Clear</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2>Sample sequences</h2>
-          </div>
-          <div class="chips" id="sampleChips"></div>
-        </div>
-
-        <div class="card explain">
-          <div class="card-head">
-            <h2>How an address maps</h2>
-          </div>
-          <ol>
-            <li><code>block = address ÷ blockSize</code> (integer division)</li>
-            <li><code>set = block mod numSets</code></li>
-            <li><code>tag = block ÷ numSets</code></li>
-            <li><code>offset = address mod blockSize</code> (byte inside the block)</li>
-          </ol>
-          <p class="hint">
-            The set says where the block may live. The tag says which block is there. A
-            hit needs a valid line in that set with the same tag.
-          </p>
-        </div>
-      </section>
-
-      <!-- Output column -->
-      <section class="column">
-        <div class="card">
-          <div class="card-head">
-            <h2>Step through the accesses</h2>
-            <span class="hint" id="stepLabel">Run a simulation first</span>
-          </div>
-          <div class="stepper">
-            <button class="btn btn-ghost" id="prevButton" type="button">◀ Prev</button>
-            <button class="btn btn-primary" id="nextButton" type="button">Next ▶</button>
-            <button class="btn btn-ghost" id="playButton" type="button">Play</button>
-            <button class="btn btn-ghost" id="resetButton" type="button">Reset</button>
-          </div>
-          <div class="access-panel" id="accessPanel">
-            <div class="access-head">
-              <span class="access-address" id="accessAddress">–</span>
-              <span class="badge" id="accessBadge">–</span>
+      <div class="layout">
+        <!-- ---------- left: input ---------- -->
+        <section class="column">
+          <div class="card">
+            <div class="card-head">
+              <h2>Configuration</h2>
+              <span class="badge-soft" id="shapeHint"></span>
             </div>
-            <div class="breakdown" id="breakdown"></div>
-            <p class="note" id="accessNote"></p>
+            <div class="field-grid">
+              <label class="field">
+                <span class="field-label">Cache size (bytes)</span>
+                <input id="cacheSizeInput" type="number" min="16" step="1" value="256" />
+              </label>
+              <label class="field">
+                <span class="field-label">Block size (bytes)</span>
+                <input id="blockSizeInput" type="number" min="1" step="1" value="16" />
+              </label>
+              <label class="field">
+                <span class="field-label">Sets</span>
+                <input id="numSetsInput" type="number" min="1" step="1" value="16" />
+              </label>
+              <label class="field">
+                <span class="field-label">Replacement</span>
+                <select id="policySelect">
+                  <option value="direct">Direct mapped</option>
+                  <option value="fifo">FIFO</option>
+                  <option value="lru">LRU</option>
+                </select>
+              </label>
+            </div>
+            <p class="formula" id="shapeFormula"></p>
+            <p class="form-error" id="configError" role="alert"></p>
           </div>
-        </div>
 
-        <div class="card">
-          <div class="card-head">
-            <h2>Cache contents</h2>
-            <span class="hint" id="cacheHint"></span>
-          </div>
-          <div class="cache-grid" id="cacheGrid">
-            <p class="empty-state">Run a simulation to fill the cache.</p>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <h2>Performance so far</h2>
-          </div>
-          <div class="stats-row">
-            <div class="stat">
-              <span class="stat-value" id="statsHits">0</span>
-              <span class="stat-label">Hits</span>
+          <div class="card">
+            <div class="card-head">
+              <h2>Memory addresses</h2>
+              <span class="hint">Decimal or hexadecimal</span>
             </div>
-            <div class="stat">
-              <span class="stat-value" id="statsMisses">0</span>
-              <span class="stat-label">Misses</span>
+            <textarea id="addressesInput" rows="5" spellcheck="false"></textarea>
+            <div class="field">
+              <span class="field-label">Sample sequence</span>
+              <select id="sampleSelect"></select>
             </div>
-            <div class="stat">
-              <span class="stat-value" id="statsHitRate">0%</span>
-              <span class="stat-label">Hit rate</span>
-            </div>
-            <div class="stat">
-              <span class="stat-value" id="statsCompulsory">0</span>
-              <span class="stat-label">First-touch misses</span>
+            <p class="form-error" id="addressError" role="alert"></p>
+            <div class="row-actions">
+              <button class="btn btn-primary" id="simulateButton" type="button">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+                Run simulation
+              </button>
+              <button class="btn btn-ghost" id="clearButton" type="button">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+                Clear
+              </button>
             </div>
           </div>
-          <div class="chart-box">
-            <canvas id="hitChart" height="180"></canvas>
-          </div>
-        </div>
 
-        <div class="card">
-          <div class="card-head">
-            <h2>Compare cache configurations</h2>
-            <span class="hint">Same address list, different caches</span>
-          </div>
-          <div class="row-actions">
-            <button class="btn btn-primary" id="compareButton" type="button">
-              Compare
-            </button>
-          </div>
-          <p class="form-error" id="compareError" role="alert"></p>
-          <div class="chart-box">
-            <canvas id="compareChart" height="200"></canvas>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Configuration</th>
-                  <th>Size</th>
-                  <th>Block</th>
-                  <th>Sets</th>
-                  <th>Ways</th>
-                  <th>Policy</th>
-                  <th>Hits</th>
-                  <th>Misses</th>
-                  <th>Hit rate</th>
-                </tr>
-              </thead>
-              <tbody id="compareBody"></tbody>
-            </table>
-            <p class="empty-state" id="compareEmpty">
-              Press Compare to run the current address list on several cache shapes.
+          <div class="card">
+            <div class="card-head">
+              <h2>Address mapping</h2>
+            </div>
+            <dl class="formula-list">
+              <div>
+                <dt>Block number</dt>
+                <dd><code>address / blockSize</code></dd>
+              </div>
+              <div>
+                <dt>Set index</dt>
+                <dd><code>block % numSets</code></dd>
+              </div>
+              <div>
+                <dt>Tag</dt>
+                <dd><code>block / numSets</code></dd>
+              </div>
+              <div>
+                <dt>Byte offset</dt>
+                <dd><code>address % blockSize</code></dd>
+              </div>
+            </dl>
+            <p class="footnote">
+              The set index selects the set that may hold the block. The tag identifies
+              which block is stored there. A hit needs a valid line with a matching tag.
             </p>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <!-- ---------- right: output ---------- -->
+        <section class="column">
+          <div class="card">
+            <div class="card-head">
+              <h2>Execution</h2>
+              <span class="hint" id="stepLabel">No simulation yet</span>
+            </div>
+            <div class="toolbar">
+              <button class="btn btn-ghost" id="prevButton" type="button">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M15 6l-6 6 6 6" />
+                </svg>
+                Previous
+              </button>
+              <button class="btn btn-primary" id="nextButton" type="button">
+                Next
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              </button>
+              <button class="btn btn-ghost" id="playButton" type="button" data-state="idle">
+                <svg class="icon icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M7 5l12 7-12 7z" />
+                </svg>
+                <svg class="icon icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M9 5v14M15 5v14" />
+                </svg>
+                <span id="playLabel">Play</span>
+              </button>
+              <button class="btn btn-ghost" id="resetButton" type="button">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M4 10a8 8 0 1 1 2.3 5.7" />
+                  <path d="M4 5v5h5" />
+                </svg>
+                Reset
+              </button>
+            </div>
+
+            <div class="access-panel">
+              <div class="access-head">
+                <span class="access-address" id="accessAddress">—</span>
+                <span class="badge" id="accessBadge">Idle</span>
+              </div>
+              <div class="breakdown" id="breakdown"></div>
+              <p class="note" id="accessNote"></p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Cache contents</h2>
+              <span class="hint" id="cacheHint"></span>
+            </div>
+            <div class="cache-grid" id="cacheGrid">
+              <p class="empty-state">Run a simulation to load the cache.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Statistics</h2>
+            </div>
+            <div class="stats-row">
+              <div class="stat">
+                <span class="stat-label">Hits</span>
+                <span class="stat-value" id="statsHits">0</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Misses</span>
+                <span class="stat-value" id="statsMisses">0</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Hit rate</span>
+                <span class="stat-value" id="statsHitRate">0%</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">First-touch misses</span>
+                <span class="stat-value" id="statsCompulsory">0</span>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="hitChart" height="180"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Configuration comparison</h2>
+              <span class="hint">Same address list</span>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-ghost" id="compareButton" type="button">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M4 20V10M10 20V4M16 20v-7M22 20V8" />
+                </svg>
+                Compare configurations
+              </button>
+            </div>
+            <p class="form-error" id="compareError" role="alert"></p>
+            <div class="chart-box">
+              <canvas id="compareChart" height="200"></canvas>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Configuration</th>
+                    <th>Size</th>
+                    <th>Block</th>
+                    <th>Sets</th>
+                    <th>Ways</th>
+                    <th>Policy</th>
+                    <th>Hits</th>
+                    <th>Misses</th>
+                    <th>Hit rate</th>
+                  </tr>
+                </thead>
+                <tbody id="compareBody"></tbody>
+              </table>
+              <p class="empty-state" id="compareEmpty">
+                Run a comparison to see how the same addresses behave in other caches.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
 
-    <footer class="footer">
-      C++17 engine • WebAssembly • Chart.js • nothing leaves your browser
+    <footer class="app-footer">
+      <span>Cache Memory Simulator</span>
+      <span class="footer-sep">·</span>
+      <span>C++17 engine compiled to WebAssembly</span>
+      <span class="footer-sep">·</span>
+      <span>Runs entirely in this browser</span>
     </footer>
 
     <script src="vendor/chart.umd.min.js"></script>

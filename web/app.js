@@ -33,6 +33,14 @@
 
   /* ---------- engine ---------- */
 
+  function applyChartDefaults() {
+    if (typeof Chart === "undefined") return;
+    Chart.defaults.font.family =
+      'Inter, -apple-system, "Segoe UI", system-ui, sans-serif';
+    Chart.defaults.font.size = 11;
+    Chart.defaults.color = "#9aa5b6";
+  }
+
   function startEngine() {
     if (typeof createCacheModule !== "function") {
       setEngineState(false, "Engine file missing — run the wasm build");
@@ -186,7 +194,7 @@
   function goTo(index) {
     if (state.frames.length === 0) return;
     var clamped = Math.max(0, Math.min(index, state.frames.length - 1));
-    if (state.index === clamped && $("accessBadge").textContent !== "–") return;
+    if (state.index === clamped && $("accessBadge").textContent !== "Idle") return;
     state.index = clamped;
     renderStep(clamped);
   }
@@ -207,7 +215,7 @@
     }
     if (state.index >= state.frames.length - 1) goTo(0);
     else if (state.index < 0) goTo(0);
-    $("playButton").textContent = "Pause";
+    setPlaying(true);
     state.timer = window.setInterval(function () {
       if (state.index >= state.frames.length - 1) {
         stopPlay();
@@ -220,7 +228,12 @@
   function stopPlay() {
     if (state.timer) window.clearInterval(state.timer);
     state.timer = null;
-    $("playButton").textContent = "Play";
+    setPlaying(false);
+  }
+
+  function setPlaying(playing) {
+    $("playButton").setAttribute("data-state", playing ? "playing" : "idle");
+    $("playLabel").textContent = playing ? "Pause" : "Play";
   }
 
   function reset() {
@@ -308,9 +321,9 @@
   function renderCache(frame) {
     var host = $("cacheGrid");
     host.innerHTML = "";
+    var ways = frame.sets[0] ? frame.sets[0].length : 0;
     $("cacheHint").textContent =
-      frame.sets.length + " sets · " + (frame.sets[0] ? frame.sets[0].length : 0) +
-      " way(s) · valid tags shown";
+      frame.sets.length + " sets · " + ways + (ways === 1 ? " way" : " ways");
 
     frame.sets.forEach(function (lines, setIndex) {
       var row = document.createElement("div");
@@ -357,9 +370,9 @@
   }
 
   function renderEmpty() {
-    $("stepLabel").textContent = "Run a simulation first";
-    $("accessAddress").textContent = "–";
-    $("accessBadge").textContent = "–";
+    $("stepLabel").textContent = "No simulation yet";
+    $("accessAddress").textContent = "—";
+    $("accessBadge").textContent = "Idle";
     $("accessBadge").className = "badge";
     $("breakdown").innerHTML = "";
     $("accessNote").textContent = "";
@@ -600,20 +613,30 @@
   /* ---------- samples ---------- */
 
   function renderSamples() {
-    var wrap = $("sampleChips");
-    wrap.innerHTML = "";
+    var select = $("sampleSelect");
+    select.innerHTML = "";
+
+    var placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Choose a sample sequence";
+    select.appendChild(placeholder);
+
     (window.SAMPLE_SEQUENCES || []).forEach(function (sample) {
-      var chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "chip";
-      chip.textContent = sample.name;
-      chip.title = sample.description;
-      chip.addEventListener("click", function () {
-        $("addressesInput").value = sample.addresses.join(", ");
-        showError($("addressError"), "");
-        simulate();
+      var option = document.createElement("option");
+      option.value = sample.id;
+      option.textContent = sample.name;
+      option.title = sample.description;
+      select.appendChild(option);
+    });
+
+    select.addEventListener("change", function () {
+      var sample = (window.SAMPLE_SEQUENCES || []).find(function (item) {
+        return item.id === select.value;
       });
-      wrap.appendChild(chip);
+      if (!sample) return;
+      $("addressesInput").value = sample.addresses.join(", ");
+      showError($("addressError"), "");
+      simulate();
     });
   }
 
@@ -639,10 +662,14 @@
     });
   }
 
+  applyChartDefaults();
   renderSamples();
   bind();
   updateShape();
   var firstSample = (window.SAMPLE_SEQUENCES || [])[0];
-  if (firstSample) $("addressesInput").value = firstSample.addresses.join(", ");
+  if (firstSample) {
+    $("addressesInput").value = firstSample.addresses.join(", ");
+    $("sampleSelect").value = firstSample.id;
+  }
   startEngine();
 })();
