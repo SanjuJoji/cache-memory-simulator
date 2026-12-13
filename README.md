@@ -1,5 +1,7 @@
 # Cache Memory Simulator
 
+**Live demo:** https://sanjujoji.github.io/cache-memory-simulator/
+
 An educational cache simulator. A C++17 engine simulates a single-level cache and is
 compiled to WebAssembly, so the browser runs the real engine, not a copy in JavaScript.
 Set the cache shape, load a memory address sequence, then step through it access by
