@@ -7,6 +7,8 @@ compiled to WebAssembly, so the browser runs the real engine, not a copy in Java
 Set the cache shape, load a memory address sequence, then step through it access by
 access and watch the cache lines change.
 
+![Cache Memory Simulator](docs/screenshot.webp)
+
 ## Features
 
 - Configure cache size, block size and number of sets.
@@ -113,6 +115,7 @@ both call it, so results are identical everywhere.
 
 ```
 cache-memory-simulator/
+├── docs/                     screenshot for this README
 ├── scripts/
 │   ├── build_native.sh       builds the CLI and the unit tests
 │   └── build_wasm.sh         builds the WebAssembly engine
