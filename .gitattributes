@@ -1,0 +1,6 @@
+# Keep sources LF so the shell scripts work on every platform.
+* text=auto eol=lf
+
+*.png binary
+*.webp binary
+*.wasm binary

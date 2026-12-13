@@ -1,0 +1,13 @@
+# Native build output
+build/
+*.o
+*.exe
+
+# Editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# The WebAssembly build in web/wasm/ is committed so the page works from a
+# plain static host. Rebuild it with scripts/build_wasm.sh.
