@@ -386,8 +386,8 @@
       labels: ["Hits", "Misses"],
       datasets: [{
         data: [stats.hits, stats.misses],
-        backgroundColor: ["#34d399", "#f87171"],
-        borderColor: "#0f172a",
+        backgroundColor: ["#10b981", "#ef4444"],
+        borderColor: "#111723",
         borderWidth: 2,
       }],
     };
@@ -404,7 +404,7 @@
         maintainAspectRatio: false,
         cutout: "58%",
         plugins: {
-          legend: { position: "bottom", labels: { color: "#cbd5e1", boxWidth: 12 } },
+          legend: { position: "bottom", labels: { color: "#94a3b8", boxWidth: 12, padding: 14 } },
         },
       },
     });
@@ -420,8 +420,9 @@
       datasets: [{
         label: "Hit rate (%)",
         data: values,
-        backgroundColor: "#38bdf8",
-        borderRadius: 6,
+        backgroundColor: "#6366f1",
+        borderRadius: 5,
+        barThickness: 16,
       }],
     };
     var options = {
@@ -433,7 +434,7 @@
           beginAtZero: true,
           max: 100,
           ticks: { color: "#94a3b8" },
-          grid: { color: "rgba(148, 163, 184, 0.15)" },
+          grid: { color: "rgba(148, 163, 184, 0.12)" },
         },
         y: { ticks: { color: "#cbd5e1" }, grid: { display: false } },
       },
